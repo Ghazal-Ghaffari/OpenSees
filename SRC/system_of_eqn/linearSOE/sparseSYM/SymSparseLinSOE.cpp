@@ -185,7 +185,7 @@ int SymSparseLinSOE::setSize(Graph &theGraph)
 	       	delete vectB;
 	
          vectX = new Vector(X,size);
-	 vectB = new Vector(B,size);	
+	 vectB = new Vector(size);
     }
 
     // fill in rowStartA and colA
@@ -485,17 +485,18 @@ SymSparseLinSOE::setB(const Vector &v, double fact)
 	return -1;
     }
     
+    // B is stored in the order of the factorization, as in addB()
     if (fact == 1.0) { // do not need to multiply if fact == 1.0
 	for (int i=0; i<size; i++) {
-	    B[i] = v(i);
+	    B[invp[i]] = v(i);
 	}
     } else if (fact == -1.0) {
 	for (int i=0; i<size; i++) {
-	    B[i] = -v(i);
+	    B[invp[i]] = -v(i);
 	}
     } else {
 	for (int i=0; i<size; i++) {
-	    B[i] = v(i) * fact;
+	    B[invp[i]] = v(i) * fact;
 	}
     }	
     return 0;
@@ -567,6 +568,11 @@ SymSparseLinSOE::getB(void)
 	opserr << "FATAL SymSparseLinSOE::getB - vectB == 0";
 	exit(-1);
     }        
+
+    // B is stored in the order of the factorization
+    for (int i=0; i<size; i++)
+	(*vectB)(i) = B[invp[i]];
+
     return *vectB;
 }
 
